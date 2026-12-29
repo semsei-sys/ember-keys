@@ -1,0 +1,12 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Ember Keys",
+  "version": "0.1.0",
+  "identifier": "local.ember-keys",
+  "build": { "beforeDevCommand": "npm run web", "devUrl": "http://localhost:5183", "beforeBuildCommand": "npm run web:build", "frontendDist": "../out" },
+  "app": {
+    "windows": [{ "title": "Ember Keys", "width": 1240, "height": 800, "minWidth": 900, "minHeight": 640, "backgroundColor": "#251d19", "theme": "Dark" }],
+    "security": { "csp": "default-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self' ipc: http://ipc.localhost" }
+  },
+  "bundle": { "active": true, "targets": ["nsis"], "icon": ["icons/icon.png", "icons/icon.ico"], "licenseFile": "../LICENSE", "windows": { "nsis": { "installMode": "currentUser" } } }
+}

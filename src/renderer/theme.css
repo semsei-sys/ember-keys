@@ -1,0 +1,108 @@
+/* Three colors from the owner's palette; every other shade is a mix of them. */
+:root {
+  --ground: #251d19; --cap: #44352a; --ember: #f2c17b; --text: #f3e6d3;
+  --well: color-mix(in srgb, var(--ground) 72%, black);
+  --cap-edge: color-mix(in srgb, var(--cap) 60%, var(--ground));
+  --cap-hover: color-mix(in srgb, var(--cap) 86%, var(--ember));
+  --quiet: color-mix(in srgb, var(--text) 72%, var(--ground));
+  font: 15px/1.45 Bahnschrift, 'Segoe UI', sans-serif; color: var(--text); background: var(--ground); color-scheme: dark; accent-color: var(--ember);
+}
+* { box-sizing: border-box; margin: 0; }
+body, #root, .app { height: 100vh; }
+.app { display: grid; grid-template-rows: auto auto 1fr auto; overflow: hidden; }
+h1 { font-size: 22px; font-weight: 600; letter-spacing: -.01em; }
+h2 { font-size: 18px; font-weight: 600; }
+button, input { font: inherit; color: inherit; border: 0; border-radius: 6px; }
+button { background: var(--cap); padding: 7px 13px; cursor: pointer; }
+button:hover:enabled { background: var(--cap-hover); }
+button:disabled { opacity: .5; cursor: default; }
+button.primary, button[aria-pressed=true], button[aria-pressed=true]:hover:enabled { background: var(--ember); color: var(--ground); }
+input { background: var(--well); padding: 7px 11px; }
+input::placeholder { color: var(--quiet); }
+:focus-visible { outline: 2px solid var(--ember); outline-offset: 2px; }
+.hint { color: var(--quiet); }
+.row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+header { display: flex; align-items: baseline; gap: 18px; padding: 16px 28px 10px; }
+.device { color: var(--quiet); }
+.device.on::before { content: ''; display: inline-block; width: 8px; height: 8px; margin-right: 8px; border-radius: 50%; background: var(--ember); }
+.files { margin-left: auto; display: flex; gap: 8px; }
+nav { display: flex; justify-content: space-between; align-items: center; padding: 0 28px; min-height: 42px; }
+.tabs { display: flex; gap: 22px; }
+.tabs button { background: none; padding: 8px 0; border-radius: 0; color: var(--quiet); border-bottom: 2px solid transparent; }
+.tabs button:hover:enabled { background: none; color: var(--text); }
+.tabs button[aria-selected=true] { color: var(--ember); border-color: var(--ember); }
+.layers, .mods { display: flex; align-items: center; gap: 6px; }
+.layers span, .mods span { color: var(--quiet); margin-right: 6px; }
+.layers button { min-width: 36px; }
+
+main { overflow: auto; scrollbar-gutter: stable; scrollbar-color: var(--cap) transparent; padding: 14px 28px 20px; }
+main[inert] { opacity: .5; }
+.empty { display: grid; place-content: center; justify-items: center; gap: 14px; text-align: center; max-width: 52ch; margin: auto; }
+footer { min-height: 44px; padding: 8px 28px; display: flex; align-items: center; gap: 14px; background: var(--well); }
+footer:empty { visibility: hidden; }
+footer .error { color: var(--ember); }
+footer button { margin-left: auto; padding: 3px 11px; }
+
+/* The keyboard: a sunken case with keycaps that light up from inside. */
+.stage { container-type: inline-size; }
+.board {
+  --u: min(66px, calc((100cqw - 28px) / var(--cols)));
+  position: relative; box-sizing: content-box; margin: 0 auto; padding: 14px; border-radius: 14px; background: var(--well);
+  width: calc(var(--u) * var(--cols)); height: calc(var(--u) * var(--rows));
+}
+.key {
+  position: absolute; left: calc(14px + var(--u) * var(--x)); top: calc(14px + var(--u) * var(--y));
+  width: calc(var(--u) * var(--w) - 4px); height: calc(var(--u) * var(--h) - 4px);
+  padding: 5px 7px 9px; border-radius: 7px; display: flex; align-items: flex-start; text-align: left; overflow: hidden;
+  font-size: 12px; line-height: 1.12; box-shadow: inset 0 -5px 0 var(--cap-edge);
+}
+.key span { overflow-wrap: anywhere; }
+.key.short { font-size: 18px; }
+.key.long { font-size: 10.5px; }
+.key.through { color: var(--quiet); }
+.key.tested { outline: 2px solid var(--ember); outline-offset: -2px; }
+.key.lit, .key.lit:hover:enabled {
+  background: var(--ember); color: var(--ground); z-index: 1;
+  box-shadow: inset 0 -5px 0 color-mix(in srgb, var(--ember) 78%, var(--ground)), 0 0 26px color-mix(in srgb, var(--ember) 45%, transparent);
+}
+
+.picker { margin-top: 20px; }
+.picker-bar { display: flex; flex-wrap: wrap; gap: 10px 26px; align-items: center; margin-bottom: 12px; }
+.groups { display: flex; gap: 6px; }
+.picker-bar input { margin-left: auto; width: 180px; }
+.picker > .hint { margin-bottom: 10px; }
+.choices { display: flex; flex-wrap: wrap; gap: 6px; }
+.choices button { min-width: 44px; min-height: 40px; }
+.notice { margin-bottom: 14px; max-width: 70ch; }
+.notice p { margin: 6px 0 14px; }
+dialog { margin: auto; max-width: 440px; padding: 24px; border: 0; border-radius: 12px; background: var(--cap); color: var(--text); }
+dialog::backdrop { background: color-mix(in srgb, var(--well) 75%, transparent); }
+dialog p { margin: 8px 0 18px; }
+dialog button { background: var(--ground); margin-right: 8px; }
+
+.macros { display: grid; grid-template-columns: 270px 1fr; gap: 30px; }
+[hidden] { display: none; }
+.slots { display: grid; gap: 4px; align-content: start; }
+.slots button { display: grid; text-align: left; }
+.slots button[aria-pressed=false] { background: none; }
+.slots b { font-weight: 600; }
+.slots span { opacity: .8; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.macros section { display: grid; gap: 14px; align-content: start; max-width: 720px; }
+.steps { list-style: none; padding: 14px; min-height: 96px; border-radius: 10px; background: var(--well); display: flex; flex-wrap: wrap; gap: 8px; align-content: flex-start; }
+.steps li:not(.hint) { background: var(--cap); border-radius: 6px; padding: 5px 4px 5px 11px; }
+.steps li button { background: none; padding: 0 8px; }
+.macros form { display: flex; gap: 8px; }
+.macros form input { flex: 1; }
+.save { justify-content: space-between; }
+.save label { display: flex; align-items: center; gap: 12px; }
+progress { appearance: none; width: 160px; height: 8px; }
+progress::-webkit-progress-bar { background: var(--well); border-radius: 4px; }
+progress::-webkit-progress-value { background: var(--ember); border-radius: 4px; }
+
+.lighting { display: grid; gap: 20px; max-width: 520px; margin: 20px auto; }
+.lighting label { display: grid; grid-template-columns: 140px 1fr; align-items: center; }
+.lighting .hue { appearance: none; height: 12px; padding: 0; background: linear-gradient(90deg in hsl longer hue, red, red); }
+.swatch { height: 46px; border-radius: 10px; }
+.tester { justify-content: center; margin-top: 22px; }
+@media (prefers-reduced-motion: no-preference) { .key { transition: background-color .12s, box-shadow .12s; } }
