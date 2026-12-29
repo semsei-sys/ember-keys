@@ -99,6 +99,7 @@ fn main() {
         .plugin(tauri_plugin_single_instance::init(|app, _, _| {
             if let Some(w) = app.get_webview_window("main") { let _ = w.unminimize(); let _ = w.set_focus(); }
         }))
+        .plugin(tauri_plugin_updater::Builder::new().build())
         .manage(Keyboard::default())
         .invoke_handler(tauri::generate_handler![hid_connect, hid_send, hid_present, auto_backup, save_backup, open_backup])
         .run(tauri::generate_context!())

@@ -158,3 +158,24 @@ test('no tester when the keyboard cannot report all keys', async () => {
   expect(s().canTest).toBe(false)
   expect(fake.writes).toEqual([])
 })
+test('idle waits for a running macro save, also through the backup before it', async () => {
+  await store.reconnect()
+  await store.idle()
+  let finished = false
+  const saving = store.saveMacros(s().macros.map((m, i) => (i ? m : [{ t: 'text', text: 'hi' }] as typeof m))).then(ok => { finished = true; return ok })
+  await store.idle()
+  expect(finished).toBe(true)
+  expect(await saving).toBe(true)
+})
+test('idle waits until a whole backup is loaded', async () => {
+  await store.reconnect(); await store.backup()
+  files.openBackup.mockResolvedValue(JSON.stringify(files.saveBackup.mock.calls[0][0]))
+  const started = new Promise<void>(r => { store.subscribe(() => { if (s().busy) r() }) })
+  let finished = false
+  const loading = store.restore().then(() => { finished = true })
+  await started
+  expect(finished).toBe(false)
+  await store.idle()
+  expect(s().message?.text).toBe('Backup loaded')
+  await loading
+})

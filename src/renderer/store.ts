@@ -49,6 +49,7 @@ export function createStore(deps: { connect(): Promise<Connection | null>; files
   let backedUp: Promise<unknown> | null = null
   let attempt = 0
   let testing = 0
+  let writing = 0
 
   function disconnected() {
     attempt++; testing++; via = null; light = null; backedUp = null
@@ -107,6 +108,10 @@ export function createStore(deps: { connect(): Promise<Connection | null>; files
   async function change(run: (v: Via, board: BoardInfo) => Promise<void>): Promise<boolean> {
     const v = via, board = state.board
     if (!v || !board) return false
+    writing++
+    try { return await safely(v, board, run) } finally { writing-- }
+  }
+  async function safely(v: Via, board: BoardInfo, run: (v: Via, board: BoardInfo) => Promise<void>): Promise<boolean> {
     try {
       backedUp ??= takeBackup(v, board).then(b => deps.files.ensureAutoBackup(b))
       await backedUp
@@ -219,10 +224,15 @@ export function createStore(deps: { connect(): Promise<Connection | null>; files
     } catch (e) { if (mine === testing) failed(e) }
   }
 
+  /** Resolves when nothing is being written, so the app can close safely. */
+  async function idle() {
+    while (writing || state.busy) await new Promise(r => setTimeout(r, 30))
+  }
+
   return {
     getState: () => state,
     subscribe: (l: () => void) => { listeners.add(l); return () => { listeners.delete(l) } },
-    reconnect, disconnected, assign, saveMacros, setLighting, backup, restore, startTester,
+    idle, reconnect, disconnected, assign, saveMacros, setLighting, backup, restore, startTester,
     stopTester: () => { testing++; set({ pressed: [] }) },
     selectKey: (row: number, col: number) => set({ selected: { row, col } }),
     setLayer: (layer: number) => set({ layer }),

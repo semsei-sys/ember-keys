@@ -1,6 +1,6 @@
 {
   "name": "ember-keys",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Remap VIA-compatible keyboards",
   "license": "GPL-3.0-only",
   "author": "Ember Keys",
@@ -11,7 +11,8 @@
     "web": "vite",
     "web:build": "tsc --noEmit && vite build",
     "test": "vitest run",
-    "dist": "tauri build"
+    "dist": "tauri build",
+    "release": "tauri build --config src-tauri/release.conf.json && node scripts/release-files.mjs"
   },
   "devDependencies": {
     "@tauri-apps/cli": "^2.13.1",
@@ -26,6 +27,7 @@
     "vitest": "^5.1.2"
   },
   "dependencies": {
-    "@tauri-apps/api": "^2.13.0"
+    "@tauri-apps/api": "^2.13.0",
+    "@tauri-apps/plugin-updater": "^2.14.1"
   }
 }

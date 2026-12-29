@@ -1,6 +1,9 @@
 import { invoke } from '@tauri-apps/api/core'
 import { listen } from '@tauri-apps/api/event'
+import { getCurrentWindow } from '@tauri-apps/api/window'
+import { check } from '@tauri-apps/plugin-updater'
 import type { Connection, Files } from './store'
+import type { Available } from './update'
 
 /** Keyboard access and files live in Rust, see src-tauri/src/main.rs. */
 export const files: Files = {
@@ -13,6 +16,26 @@ export const files: Files = {
     name: `${b.name.replace(/[^\w -]+/g, '').trim() || 'keyboard'} ${b.createdAt.slice(0, 10)}.json`, json: JSON.stringify(b),
   }),
   openBackup: () => invoke('open_backup'),
+}
+
+/** Makes the title bar match. */
+export const windowTheme = (dark: boolean) => { getCurrentWindow().setTheme(dark ? 'dark' : 'light').catch(console.error) }
+
+/** Asks GitHub for a newer release. Rust checks its signature before installing. */
+export async function newerVersion(): Promise<Available | null> {
+  const update = await check({ timeout: 15000 })
+  return update && {
+    version: update.version,
+    download(progress) {
+      let total = 0, got = 0
+      return update.download(e => {
+        if (e.event === 'Started') total = e.data.contentLength ?? 0
+        if (e.event === 'Progress') { got += e.data.chunkLength; if (total) progress(got / total) }
+        if (e.event === 'Finished') progress(1)
+      })
+    },
+    install: () => update.install(),
+  }
 }
 
 const reports = new Set<(r: Uint8Array) => void>()

@@ -1,15 +1,18 @@
 import { useState, useSyncExternalStore } from 'react'
+import { ColorMenu } from './components/ColorMenu'
 import { Keyboard } from './components/Keyboard'
 import { KeyPicker } from './components/KeyPicker'
 import { LightingTab } from './components/LightingTab'
 import { MacroTab } from './components/MacroTab'
 import { TesterTab } from './components/TesterTab'
+import { UpdateButton } from './components/UpdateButton'
 import type { Store } from './store'
+import type { Updater } from './update'
 
 const TABS = ['Keys', 'Macros', 'Lighting', 'Tester'] as const
 type Tab = (typeof TABS)[number]
 
-export function App({ store }: { store: Store }) {
+export function App({ store, updater }: { store: Store; updater: Updater }) {
   const state = useSyncExternalStore(store.subscribe, store.getState)
   const [tab, setTab] = useState<Tab>('Keys')
   const [slot, setSlot] = useState(0)
@@ -21,10 +24,14 @@ export function App({ store }: { store: Store }) {
       <header>
         <h1>Ember Keys</h1>
         <p className={ready ? 'device on' : 'device'}>{ready ? board.name : status === 'searching' ? 'Looking for your keyboard' : 'No keyboard connected'}</p>
-        {ready && <div className="files">
+        <div className="files">
+          <UpdateButton updater={updater} />
+          <ColorMenu />
+          {ready && <>
           <button onClick={store.backup} disabled={!!busy}>Save backup</button>
           <button onClick={store.restore} disabled={!!busy}>Load backup</button>
-        </div>}
+          </>}
+        </div>
       </header>
 
       {ready ? <>
