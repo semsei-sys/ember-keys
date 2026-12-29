@@ -1,5 +1,7 @@
 # Ember Keys
 
+## [⬇ Download for Windows](https://github.com/semsei-sys/ember-keys/releases/download/v0.2.0/Ember-Keys-0.2.0-setup.exe)
+
 Remap keyboards that have VIA-compatible firmware: keys, layers, macros, lighting, backup and a key tester. Five color themes, or your own colors. Works offline; it only goes online to look for updates.
 
 > **This project is vibe coded.** The code, tests and design were written by AI (Claude Code) from a person's ideas and feedback. It was tested on one real keyboard, a KBD67 MKII RGB v3; other keyboards are only covered by tests against a simulated one. The app saves a backup before its first change, but use it at your own risk.
@@ -10,7 +12,7 @@ Remap keyboards that have VIA-compatible firmware: keys, layers, macros, lightin
 
 ## Install
 
-For Windows 10 and 11. Download the setup file from [Releases](https://github.com/semsei-sys/ember-keys/releases) and run it. It isn't signed, so Windows may warn about an unknown publisher: choose "More info", then "Run anyway".
+For Windows 10 and 11. [Download the setup file](https://github.com/semsei-sys/ember-keys/releases/download/v0.2.0/Ember-Keys-0.2.0-setup.exe) and run it. Older versions are under [Releases](https://github.com/semsei-sys/ember-keys/releases). It isn't signed, so Windows may warn about an unknown publisher: choose "More info", then "Run anyway".
 
 The app asks GitHub for a newer version when it starts. If there is one, the update button at the top installs it and restarts the app. Updates are signed, and the app refuses any that aren't. Version 0.1.0 doesn't have the button yet, so install the newer version over it once.
 
